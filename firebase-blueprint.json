@@ -1,0 +1,168 @@
+{
+  "entities": {
+    "HvacService": {
+      "title": "HvacService",
+      "description": "An air conditioning or commercial HVAC service offered by AK Airconditioner with admin-managed pricing.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "description": "English service name" },
+        "titleHi": { "type": "string", "description": "Hindi service name" },
+        "category": { "type": "string", "description": "Service category" },
+        "description": { "type": "string", "description": "English description" },
+        "descriptionHi": { "type": "string", "description": "Hindi description" },
+        "basePriceInr": { "type": "integer", "description": "Base service price in INR" },
+        "visitingChargeInr": { "type": "integer", "description": "Visiting charge in INR" },
+        "discountPercent": { "type": "integer", "description": "Promotional discount percentage" },
+        "gstPercent": { "type": "integer", "description": "GST tax percentage" },
+        "customChargeLabel": { "type": "string", "description": "Optional custom charge label" },
+        "customChargeInr": { "type": "integer", "description": "Custom charge amount in INR" },
+        "active": { "type": "boolean", "description": "Whether the service is enabled for customers" },
+        "commercialQuote": { "type": "boolean", "description": "Whether the price is a site-survey quotation estimate" },
+        "displayOrder": { "type": "integer", "description": "Display sort index" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update" }
+      },
+      "required": [
+        "title", "titleHi", "category", "description", "descriptionHi",
+        "basePriceInr", "visitingChargeInr", "discountPercent", "gstPercent",
+        "customChargeLabel", "customChargeInr", "active", "commercialQuote",
+        "displayOrder", "createdAt", "updatedAt"
+      ]
+    },
+    "AmcPlan": {
+      "title": "AmcPlan",
+      "description": "Annual Maintenance Contract package configurable by the administrator.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Plan name in English" },
+        "nameHi": { "type": "string", "description": "Plan name in Hindi" },
+        "priceInr": { "type": "integer", "description": "Annual plan price in INR" },
+        "durationMonths": { "type": "integer", "description": "Coverage duration in months" },
+        "servicesIncluded": { "type": "integer", "description": "Number of scheduled services included" },
+        "benefits": { "type": "array", "description": "List of included benefits" },
+        "terms": { "type": "string", "description": "Plan terms and conditions" },
+        "active": { "type": "boolean", "description": "Whether the AMC plan is active" },
+        "displayOrder": { "type": "integer", "description": "Sort order" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server creation timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server update timestamp" }
+      },
+      "required": [
+        "name", "nameHi", "priceInr", "durationMonths", "servicesIncluded",
+        "benefits", "terms", "active", "displayOrder", "createdAt", "updatedAt"
+      ]
+    },
+    "CompanySettings": {
+      "title": "CompanySettings",
+      "description": "Public AK Airconditioner contact info, service areas, and global pricing defaults.",
+      "type": "object",
+      "properties": {
+        "companyName": { "type": "string" },
+        "tagline": { "type": "string" },
+        "phone": { "type": "string" },
+        "whatsapp": { "type": "string" },
+        "email": { "type": "string" },
+        "address": { "type": "string" },
+        "workingHours": { "type": "string" },
+        "serviceLocations": { "type": "array" },
+        "instagramUrl": { "type": "string" },
+        "facebookUrl": { "type": "string" },
+        "websiteUrl": { "type": "string" },
+        "defaultVisitingChargeInr": { "type": "integer" },
+        "defaultInstallationChargeInr": { "type": "integer" },
+        "defaultGasRefillChargeInr": { "type": "integer" },
+        "gstEnabled": { "type": "boolean" },
+        "defaultGstPercent": { "type": "integer" },
+        "promoDiscountPercent": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "companyName", "tagline", "phone", "whatsapp", "email", "address",
+        "workingHours", "serviceLocations", "instagramUrl", "facebookUrl",
+        "websiteUrl", "defaultVisitingChargeInr", "defaultInstallationChargeInr",
+        "defaultGasRefillChargeInr", "gstEnabled", "defaultGstPercent",
+        "promoDiscountPercent", "updatedAt"
+      ]
+    },
+    "ServiceBooking": {
+      "title": "ServiceBooking",
+      "description": "Customer AC service or AMC booking ticket with real-time status tracking.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Authenticated customer UID" },
+        "bookingCode": { "type": "string", "description": "Human-readable ticket code (e.g., AK-482910)" },
+        "serviceId": { "type": "string", "description": "Referenced service or AMC plan ID" },
+        "serviceTitle": { "type": "string" },
+        "acType": { "type": "string" },
+        "quantity": { "type": "integer" },
+        "preferredDate": { "type": "string" },
+        "preferredTimeSlot": { "type": "string" },
+        "customerName": { "type": "string" },
+        "customerPhone": { "type": "string" },
+        "customerEmail": { "type": "string" },
+        "serviceAddress": { "type": "string" },
+        "problemDescription": { "type": "string" },
+        "hasProblemPhoto": { "type": "boolean" },
+        "localPhotoPath": { "type": "string" },
+        "basePriceInr": { "type": "integer" },
+        "visitingChargeInr": { "type": "integer" },
+        "customChargeInr": { "type": "integer" },
+        "discountInr": { "type": "integer" },
+        "gstInr": { "type": "integer" },
+        "totalPriceInr": { "type": "integer" },
+        "status": {
+          "type": "string",
+          "enum": ["Pending", "Confirmed", "Technician Assigned", "In Progress", "Completed", "Cancelled"]
+        },
+        "technicianName": { "type": "string" },
+        "technicianPhone": { "type": "string" },
+        "adminNotes": { "type": "string" },
+        "emailDispatchStatus": { "type": "string" },
+        "statusHistory": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "bookingCode", "serviceId", "serviceTitle", "acType", "quantity",
+        "preferredDate", "preferredTimeSlot", "customerName", "customerPhone",
+        "customerEmail", "serviceAddress", "problemDescription", "hasProblemPhoto",
+        "basePriceInr", "visitingChargeInr", "customChargeInr", "discountInr",
+        "gstInr", "totalPriceInr", "status", "technicianName", "technicianPhone",
+        "adminNotes", "emailDispatchStatus", "statusHistory", "createdAt", "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized administrator directory entry keyed by Firebase UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "role": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/services/{serviceId}": {
+      "schema": { "$ref": "#/entities/HvacService" },
+      "description": "Catalog of 15+ HVAC services and live admin-managed INR pricing."
+    },
+    "/amc_plans/{planId}": {
+      "schema": { "$ref": "#/entities/AmcPlan" },
+      "description": "Annual Maintenance Contract (AMC) packages managed by administrators."
+    },
+    "/company_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/CompanySettings" },
+      "description": "AK Airconditioner public profile, service locations, and default charge settings."
+    },
+    "/bookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/ServiceBooking" },
+      "description": "Customer AC service bookings isolated per userId with full admin management."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Trusted administrator access list."
+    }
+  }
+}

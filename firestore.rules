@@ -1,0 +1,300 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny all reads and writes by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- GLOBAL HELPERS ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+    function isSignedIn() { return request.auth != null; }
+
+    // Bootstrapped primary admin (email_verified == true required) or trusted /admins/{uid} doc
+    function isAdmin() {
+      return isSignedIn() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        (
+          request.auth.token.email_verified == true &&
+          request.auth.token.email == 'shaikhabuhafs1@gmail.com'
+        )
+      );
+    }
+
+    function isValidService(data) {
+      return data.title is string && data.title.size() >= 3 && data.title.size() <= 80 &&
+             data.titleHi is string && data.titleHi.size() >= 2 && data.titleHi.size() <= 100 &&
+             data.category is string && data.category.size() >= 2 && data.category.size() <= 50 &&
+             data.description is string && data.description.size() >= 5 && data.description.size() <= 500 &&
+             data.descriptionHi is string && data.descriptionHi.size() >= 5 && data.descriptionHi.size() <= 500 &&
+             data.basePriceInr is int && data.basePriceInr >= 0 && data.basePriceInr <= 500000 &&
+             data.visitingChargeInr is int && data.visitingChargeInr >= 0 && data.visitingChargeInr <= 50000 &&
+             data.discountPercent is int && data.discountPercent >= 0 && data.discountPercent <= 90 &&
+             data.gstPercent is int && data.gstPercent >= 0 && data.gstPercent <= 28 &&
+             data.customChargeLabel is string && data.customChargeLabel.size() <= 60 &&
+             data.customChargeInr is int && data.customChargeInr >= 0 && data.customChargeInr <= 100000 &&
+             data.active is bool &&
+             data.commercialQuote is bool &&
+             data.displayOrder is int && data.displayOrder >= 0 && data.displayOrder <= 500;
+    }
+
+    function isValidAmcPlan(data) {
+      return data.name is string && data.name.size() >= 3 && data.name.size() <= 80 &&
+             data.nameHi is string && data.nameHi.size() >= 2 && data.nameHi.size() <= 100 &&
+             data.priceInr is int && data.priceInr >= 0 && data.priceInr <= 500000 &&
+             data.durationMonths is int && data.durationMonths >= 1 && data.durationMonths <= 60 &&
+             data.servicesIncluded is int && data.servicesIncluded >= 1 && data.servicesIncluded <= 24 &&
+             data.benefits is list && data.benefits.size() <= 15 &&
+             (data.benefits.size() == 0 || data.benefits[0] is string) &&
+             data.terms is string && data.terms.size() >= 3 && data.terms.size() <= 800 &&
+             data.active is bool &&
+             data.displayOrder is int && data.displayOrder >= 0 && data.displayOrder <= 100;
+    }
+
+    function isValidCompanySettings(data) {
+      return data.companyName is string && data.companyName.size() >= 2 && data.companyName.size() <= 80 &&
+             data.tagline is string && data.tagline.size() >= 2 && data.tagline.size() <= 140 &&
+             data.phone is string && data.phone.size() >= 8 && data.phone.size() <= 20 &&
+             data.whatsapp is string && data.whatsapp.size() >= 8 && data.whatsapp.size() <= 20 &&
+             data.email is string && data.email.size() >= 5 && data.email.size() <= 100 &&
+             data.address is string && data.address.size() >= 5 && data.address.size() <= 200 &&
+             data.workingHours is string && data.workingHours.size() >= 3 && data.workingHours.size() <= 100 &&
+             data.serviceLocations is list && data.serviceLocations.size() <= 30 &&
+             (data.serviceLocations.size() == 0 || data.serviceLocations[0] is string) &&
+             data.instagramUrl is string && data.instagramUrl.size() <= 200 &&
+             data.facebookUrl is string && data.facebookUrl.size() <= 200 &&
+             data.websiteUrl is string && data.websiteUrl.size() <= 200 &&
+             data.defaultVisitingChargeInr is int && data.defaultVisitingChargeInr >= 0 && data.defaultVisitingChargeInr <= 50000 &&
+             data.defaultInstallationChargeInr is int && data.defaultInstallationChargeInr >= 0 && data.defaultInstallationChargeInr <= 100000 &&
+             data.defaultGasRefillChargeInr is int && data.defaultGasRefillChargeInr >= 0 && data.defaultGasRefillChargeInr <= 50000 &&
+             data.gstEnabled is bool &&
+             data.defaultGstPercent is int && data.defaultGstPercent >= 0 && data.defaultGstPercent <= 28 &&
+             data.promoDiscountPercent is int && data.promoDiscountPercent >= 0 && data.promoDiscountPercent <= 90;
+    }
+
+    function isValidBookingStatus(status) {
+      return status in ['Pending', 'Confirmed', 'Technician Assigned', 'In Progress', 'Completed', 'Cancelled'];
+    }
+
+    function isValidBooking(data) {
+      return isValidId(data.userId) &&
+             data.bookingCode is string && data.bookingCode.size() >= 5 && data.bookingCode.size() <= 24 &&
+             data.serviceId is string && data.serviceId.size() >= 1 && data.serviceId.size() <= 128 &&
+             data.serviceTitle is string && data.serviceTitle.size() >= 2 && data.serviceTitle.size() <= 100 &&
+             data.acType is string && data.acType.size() >= 2 && data.acType.size() <= 40 &&
+             data.quantity is int && data.quantity >= 1 && data.quantity <= 50 &&
+             data.preferredDate is string && data.preferredDate.size() >= 4 && data.preferredDate.size() <= 30 &&
+             data.preferredTimeSlot is string && data.preferredTimeSlot.size() >= 4 && data.preferredTimeSlot.size() <= 40 &&
+             data.customerName is string && data.customerName.size() >= 2 && data.customerName.size() <= 80 &&
+             data.customerPhone is string && data.customerPhone.size() >= 8 && data.customerPhone.size() <= 20 &&
+             data.customerEmail is string && data.customerEmail.size() >= 5 && data.customerEmail.size() <= 120 &&
+             data.serviceAddress is string && data.serviceAddress.size() >= 5 && data.serviceAddress.size() <= 300 &&
+             data.problemDescription is string && data.problemDescription.size() <= 1000 &&
+             data.hasProblemPhoto is bool &&
+             (!('localPhotoPath' in data) || (data.localPhotoPath is string && data.localPhotoPath.size() <= 300)) &&
+             data.basePriceInr is int && data.basePriceInr >= 0 && data.basePriceInr <= 1000000 &&
+             data.visitingChargeInr is int && data.visitingChargeInr >= 0 && data.visitingChargeInr <= 100000 &&
+             data.customChargeInr is int && data.customChargeInr >= 0 && data.customChargeInr <= 100000 &&
+             data.discountInr is int && data.discountInr >= 0 && data.discountInr <= 500000 &&
+             data.gstInr is int && data.gstInr >= 0 && data.gstInr <= 200000 &&
+             data.totalPriceInr is int && data.totalPriceInr >= 0 && data.totalPriceInr <= 2000000 &&
+             isValidBookingStatus(data.status) &&
+             data.technicianName is string && data.technicianName.size() <= 80 &&
+             data.technicianPhone is string && data.technicianPhone.size() <= 20 &&
+             data.adminNotes is string && data.adminNotes.size() <= 1000 &&
+             data.emailDispatchStatus is string && data.emailDispatchStatus.size() <= 80 &&
+             data.statusHistory is list && data.statusHistory.size() <= 20 &&
+             (data.statusHistory.size() == 0 || data.statusHistory[0] is string);
+    }
+
+    // --- 1. SERVICES CATALOG (Publicly readable to signed-in users, Admin-only write) ---
+    match /services/{serviceId} {
+      allow get: if isSignedIn() && isValidId(serviceId);
+      allow list: if isSignedIn();
+
+      allow create: if isAdmin() &&
+                       isValidId(serviceId) &&
+                       incoming().keys().hasAll([
+                         'title', 'titleHi', 'category', 'description', 'descriptionHi',
+                         'basePriceInr', 'visitingChargeInr', 'discountPercent', 'gstPercent',
+                         'customChargeLabel', 'customChargeInr', 'active', 'commercialQuote',
+                         'displayOrder', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'title', 'titleHi', 'category', 'description', 'descriptionHi',
+                         'basePriceInr', 'visitingChargeInr', 'discountPercent', 'gstPercent',
+                         'customChargeLabel', 'customChargeInr', 'active', 'commercialQuote',
+                         'displayOrder', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidService(incoming()) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+
+      allow update: if isAdmin() &&
+                       isValidId(serviceId) &&
+                       isValidService(incoming()) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'title', 'titleHi', 'category', 'description', 'descriptionHi',
+                         'basePriceInr', 'visitingChargeInr', 'discountPercent', 'gstPercent',
+                         'customChargeLabel', 'customChargeInr', 'active', 'commercialQuote',
+                         'displayOrder', 'updatedAt'
+                       ]);
+
+      allow delete: if isAdmin() && isValidId(serviceId);
+    }
+
+    // --- 2. AMC PLANS (Publicly readable to signed-in users, Admin-only write) ---
+    match /amc_plans/{planId} {
+      allow get: if isSignedIn() && isValidId(planId);
+      allow list: if isSignedIn();
+
+      allow create: if isAdmin() &&
+                       isValidId(planId) &&
+                       incoming().keys().hasAll([
+                         'name', 'nameHi', 'priceInr', 'durationMonths', 'servicesIncluded',
+                         'benefits', 'terms', 'active', 'displayOrder', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'name', 'nameHi', 'priceInr', 'durationMonths', 'servicesIncluded',
+                         'benefits', 'terms', 'active', 'displayOrder', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidAmcPlan(incoming()) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+
+      allow update: if isAdmin() &&
+                       isValidId(planId) &&
+                       isValidAmcPlan(incoming()) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'name', 'nameHi', 'priceInr', 'durationMonths', 'servicesIncluded',
+                         'benefits', 'terms', 'active', 'displayOrder', 'updatedAt'
+                       ]);
+
+      allow delete: if isAdmin() && isValidId(planId);
+    }
+
+    // --- 3. COMPANY SETTINGS (Public business profile, Admin-only write) ---
+    match /company_settings/{settingId} {
+      allow get: if isSignedIn() && isValidId(settingId);
+      allow list: if isSignedIn();
+
+      allow create: if isAdmin() &&
+                       isValidId(settingId) &&
+                       incoming().keys().hasAll([
+                         'companyName', 'tagline', 'phone', 'whatsapp', 'email', 'address',
+                         'workingHours', 'serviceLocations', 'instagramUrl', 'facebookUrl',
+                         'websiteUrl', 'defaultVisitingChargeInr', 'defaultInstallationChargeInr',
+                         'defaultGasRefillChargeInr', 'gstEnabled', 'defaultGstPercent',
+                         'promoDiscountPercent', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'companyName', 'tagline', 'phone', 'whatsapp', 'email', 'address',
+                         'workingHours', 'serviceLocations', 'instagramUrl', 'facebookUrl',
+                         'websiteUrl', 'defaultVisitingChargeInr', 'defaultInstallationChargeInr',
+                         'defaultGasRefillChargeInr', 'gstEnabled', 'defaultGstPercent',
+                         'promoDiscountPercent', 'updatedAt'
+                       ]) &&
+                       isValidCompanySettings(incoming()) &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+
+      allow update: if isAdmin() &&
+                       isValidId(settingId) &&
+                       isValidCompanySettings(incoming()) &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'companyName', 'tagline', 'phone', 'whatsapp', 'email', 'address',
+                         'workingHours', 'serviceLocations', 'instagramUrl', 'facebookUrl',
+                         'websiteUrl', 'defaultVisitingChargeInr', 'defaultInstallationChargeInr',
+                         'defaultGasRefillChargeInr', 'gstEnabled', 'defaultGstPercent',
+                         'promoDiscountPercent', 'updatedAt'
+                       ]);
+
+      allow delete: if isAdmin() && isValidId(settingId);
+    }
+
+    // --- 4. BOOKINGS (PII-protected: owner or admin only) ---
+    match /bookings/{bookingId} {
+      allow get: if isSignedIn() && isValidId(bookingId) &&
+                    (isAdmin() || existing().userId == request.auth.uid);
+      allow list: if isSignedIn() &&
+                    (isAdmin() || existing().userId == request.auth.uid);
+
+      allow create: if isSignedIn() &&
+                       isValidId(bookingId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().status == 'Pending' &&
+                       incoming().technicianName == '' &&
+                       incoming().technicianPhone == '' &&
+                       incoming().adminNotes == '' &&
+                       incoming().keys().hasAll([
+                         'userId', 'bookingCode', 'serviceId', 'serviceTitle', 'acType', 'quantity',
+                         'preferredDate', 'preferredTimeSlot', 'customerName', 'customerPhone',
+                         'customerEmail', 'serviceAddress', 'problemDescription', 'hasProblemPhoto',
+                         'basePriceInr', 'visitingChargeInr', 'customChargeInr', 'discountInr',
+                         'gstInr', 'totalPriceInr', 'status', 'technicianName', 'technicianPhone',
+                         'adminNotes', 'emailDispatchStatus', 'statusHistory', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'bookingCode', 'serviceId', 'serviceTitle', 'acType', 'quantity',
+                         'preferredDate', 'preferredTimeSlot', 'customerName', 'customerPhone',
+                         'customerEmail', 'serviceAddress', 'problemDescription', 'hasProblemPhoto',
+                         'localPhotoPath', 'basePriceInr', 'visitingChargeInr', 'customChargeInr',
+                         'discountInr', 'gstInr', 'totalPriceInr', 'status', 'technicianName',
+                         'technicianPhone', 'adminNotes', 'emailDispatchStatus', 'statusHistory',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidBooking(incoming()) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+
+      allow update: if isSignedIn() &&
+                       isValidId(bookingId) &&
+                       isValidBooking(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().bookingCode == existing().bookingCode &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       (
+                         (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+                           'status', 'technicianName', 'technicianPhone', 'adminNotes',
+                           'emailDispatchStatus', 'statusHistory', 'basePriceInr',
+                           'visitingChargeInr', 'customChargeInr', 'discountInr', 'gstInr',
+                           'totalPriceInr', 'updatedAt'
+                         ])) ||
+                         (
+                           existing().userId == request.auth.uid &&
+                           !(existing().status in ['Completed', 'Cancelled']) &&
+                           incoming().status == 'Cancelled' &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'status', 'statusHistory', 'updatedAt'
+                           ])
+                         )
+                       );
+
+      allow delete: if isAdmin() && isValidId(bookingId);
+    }
+
+    // --- 5. ADMINS DIRECTORY ---
+    match /admins/{adminUid} {
+      allow get: if isSignedIn() && isValidId(adminUid) &&
+                    (request.auth.uid == adminUid || isAdmin());
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() &&
+                               isValidId(adminUid) &&
+                               incoming().uid == adminUid &&
+                               incoming().email is string && incoming().email.size() <= 120 &&
+                               incoming().role is string && incoming().role.size() <= 30 &&
+                               incoming().createdAt is timestamp && incoming().createdAt <= request.time;
+      allow delete: if isAdmin() && isValidId(adminUid);
+    }
+  }
+}

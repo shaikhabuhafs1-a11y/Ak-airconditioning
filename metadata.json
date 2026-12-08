@@ -1,0 +1,6 @@
+{
+  "name": "AK Airconditioner",
+  "description": "HVAC & Air Conditioning services platform for AK Airconditioner in Pune with service booking, AMC plans, real-time ticket tracking, admin dashboard, and AI AC assistant.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
