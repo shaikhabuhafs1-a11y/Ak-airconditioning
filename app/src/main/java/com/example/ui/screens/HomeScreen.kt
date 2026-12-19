@@ -76,7 +76,7 @@ fun HomeScreen(
     onBookServiceClick: (HvacService?) -> Unit,
     onBrowseServicesClick: () -> Unit,
     onTrackBookingClick: () -> Unit,
-    onOpenAiClick: () -> Unit,
+    onOpenAiClick: (String?) -> Unit,
     onRequestAmcClick: (AmcPlan) -> Unit
 ) {
     val activeServices = services.filter { it.active }
@@ -103,7 +103,7 @@ fun HomeScreen(
                     ) {
                         Image(
                             painter = painterResource(id = R.drawable.img_hvac_hero),
-                            contentDescription = "AK Airconditioner Pune HVAC Service Hero",
+                            contentDescription = "AK Airconditioning Pune HVAC Service Hero",
                             modifier = Modifier.fillMaxSize(),
                             contentScale = ContentScale.Crop
                         )
@@ -225,9 +225,98 @@ fun HomeScreen(
                 QuickActionTile(
                     icon = Icons.Default.SmartToy,
                     label = if (language == AppLanguage.HI) "AI सलाह" else "Ask AI",
-                    onClick = onOpenAiClick,
+                    onClick = { onOpenAiClick(null) },
                     modifier = Modifier.weight(1f).testTag("quick_ai_tile")
                 )
+            }
+        }
+
+        // 2b. AI Service Assistant Quick Troubleshooter Card
+        item {
+            Surface(
+                shape = RoundedCornerShape(20.dp),
+                color = SkyBlueSoft.copy(alpha = 0.55f),
+                border = BorderStroke(1.dp, SkyBluePrimary.copy(alpha = 0.45f)),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Surface(
+                                shape = RoundedCornerShape(10.dp),
+                                color = NavyPrimary,
+                                modifier = Modifier.size(36.dp)
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        imageVector = Icons.Default.SmartToy,
+                                        contentDescription = null,
+                                        tint = SkyBlueBright,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                }
+                            }
+                            Spacer(modifier = Modifier.width(10.dp))
+                            Column {
+                                Text(
+                                    text = if (language == AppLanguage.HI) "AI AC समस्या सहायक" else "AI AC Service Assistant",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = NavyPrimary
+                                )
+                                Text(
+                                    text = if (language == AppLanguage.HI)
+                                        "सुरक्षित जांच स्टेप्स और सही सेवा तुरंत चुनें"
+                                    else
+                                        "Safe troubleshooting steps & instant service match",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                        TextButton(
+                            onClick = { onOpenAiClick(null) },
+                            modifier = Modifier.testTag("home_ai_open_button")
+                        ) {
+                            Text(if (language == AppLanguage.HI) "खोलें" else "Open", fontWeight = FontWeight.Bold)
+                            Spacer(modifier = Modifier.width(2.dp))
+                            Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, modifier = Modifier.size(16.dp))
+                        }
+                    }
+
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        val homeSymptoms = if (language == AppLanguage.HI) {
+                            listOf("AC ठंडा नहीं कर रहा", "अजीब आवाज़ आ रही है", "पानी टपक रहा है")
+                        } else {
+                            listOf("AC is not cooling", "Making strange noises", "Water dripping inside")
+                        }
+                        items(homeSymptoms) { symptom ->
+                            OutlinedButton(
+                                onClick = { onOpenAiClick(symptom) },
+                                shape = RoundedCornerShape(50),
+                                border = BorderStroke(1.dp, NavyPrimary.copy(alpha = 0.3f)),
+                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+                                modifier = Modifier.height(48.dp)
+                            ) {
+                                Text(
+                                    text = symptom,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = NavyPrimary
+                                )
+                            }
+                        }
+                    }
+                }
             }
         }
 

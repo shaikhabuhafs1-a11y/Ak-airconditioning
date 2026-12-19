@@ -157,7 +157,7 @@ data class AmcPlan(
         "durationMonths" to durationMonths.coerceIn(1, 60),
         "servicesIncluded" to servicesIncluded.coerceIn(1, 24),
         "benefits" to benefits.map { it.trim() }.filter { it.isNotEmpty() }.take(15),
-        "terms" to terms.trim().ifBlank { "Standard AK Airconditioner Pune AMC terms apply." }.take(800),
+        "terms" to terms.trim().ifBlank { "Standard AK Airconditioning Pune AMC terms apply." }.take(800),
         "active" to active,
         "displayOrder" to displayOrder.coerceIn(0, 100),
         "createdAt" to FieldValue.serverTimestamp(),
@@ -171,7 +171,7 @@ data class AmcPlan(
         "durationMonths" to durationMonths.coerceIn(1, 60),
         "servicesIncluded" to servicesIncluded.coerceIn(1, 24),
         "benefits" to benefits.map { it.trim() }.filter { it.isNotEmpty() }.take(15),
-        "terms" to terms.trim().ifBlank { "Standard AK Airconditioner Pune AMC terms apply." }.take(800),
+        "terms" to terms.trim().ifBlank { "Standard AK Airconditioning Pune AMC terms apply." }.take(800),
         "active" to active,
         "displayOrder" to displayOrder.coerceIn(0, 100),
         "updatedAt" to FieldValue.serverTimestamp()
@@ -182,7 +182,7 @@ data class AmcPlan(
 @IgnoreExtraProperties
 data class CompanySettings(
     @DocumentId val id: String = "main",
-    val companyName: String = "AK Airconditioner",
+    val companyName: String = "AK Airconditioning",
     val tagline: String = "Precision HVAC & Cooling Care Across Pune",
     val phone: String = "+91 7057055877",
     val whatsapp: String = "+91 7057055877",

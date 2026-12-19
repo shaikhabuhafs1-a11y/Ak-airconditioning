@@ -204,7 +204,7 @@ fun AkTopBar(
 @Composable
 fun FloatingWhatsAppAndCallFab(
     settings: CompanySettings,
-    customWhatsAppMessage: String = "Hello AK Airconditioner, I would like to inquire about AC service in Pune."
+    customWhatsAppMessage: String = "Hello AK Airconditioning, I would like to inquire about AC service in Pune."
 ) {
     val context = LocalContext.current
     Column(
@@ -386,11 +386,11 @@ fun BookingProgressVisualizer(
                     if (isCurrent) {
                         Text(
                             text = when (step) {
-                                BookingStatus.PENDING -> "Ticket received by AK Airconditioner Pune."
+                                BookingStatus.PENDING -> "Ticket received by AK Airconditioning Pune."
                                 BookingStatus.CONFIRMED -> "Appointment confirmed. Technician allocation in progress."
                                 BookingStatus.TECHNICIAN_ASSIGNED -> "Technician assigned & scheduled for your slot."
                                 BookingStatus.IN_PROGRESS -> "Technician is currently working on your AC unit."
-                                BookingStatus.COMPLETED -> "Service completed. Thank you for choosing AK Airconditioner!"
+                                BookingStatus.COMPLETED -> "Service completed. Thank you for choosing AK Airconditioning!"
                                 BookingStatus.CANCELLED -> ""
                             },
                             style = MaterialTheme.typography.bodySmall,
@@ -600,7 +600,7 @@ fun PuneLocationsAndFooter(
                 Column {
                     Image(
                         painter = painterResource(id = R.drawable.img_ac_technician),
-                        contentDescription = "AK Airconditioner technician inspecting split AC",
+                        contentDescription = "AK Airconditioning technician inspecting split AC",
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(120.dp),

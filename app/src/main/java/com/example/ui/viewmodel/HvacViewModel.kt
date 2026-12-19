@@ -44,13 +44,15 @@ sealed interface UiState<out T> {
 data class AiChatMessage(
     val isUser: Boolean,
     val text: String,
-    val hasImage: Boolean = false
+    val hasImage: Boolean = false,
+    val recommendedServiceIds: List<String> = emptyList(),
+    val sourceSymptom: String = ""
 )
 
 sealed interface AiRecommendationState {
     data object Idle : AiRecommendationState
     data object Loading : AiRecommendationState
-    data class Success(val result: AiRecommendationResult) : AiRecommendationState
+    data class Success(val result: AiRecommendationResult, val sourceSymptom: String = "") : AiRecommendationState
     data class Error(val message: String) : AiRecommendationState
 }
 
@@ -377,9 +379,12 @@ class HvacViewModel(
                 if (finalReply.isNotBlank()) {
                     aiHistory.add(content("user") { text(clean) })
                     aiHistory.add(content("model") { text(finalReply) })
+                    val matchedServices = aiRepository.matchMentionedServices(finalReply, currentServices)
                     _chatMessages.value = _chatMessages.value + AiChatMessage(
                         isUser = false,
-                        text = finalReply
+                        text = finalReply,
+                        recommendedServiceIds = matchedServices.map { it.id },
+                        sourceSymptom = clean
                     )
                 }
             } catch (e: TimeoutCancellationException) {
@@ -413,7 +418,7 @@ class HvacViewModel(
                     availableServices = currentServices,
                     language = _language.value
                 )
-                _recommendationState.value = AiRecommendationState.Success(result)
+                _recommendationState.value = AiRecommendationState.Success(result, clean)
             } catch (e: TimeoutCancellationException) {
                 Log.e(TAG, "AI recommendation timed out", e)
                 _recommendationState.value = AiRecommendationState.Error("Recommendation timed out. Please try again.")

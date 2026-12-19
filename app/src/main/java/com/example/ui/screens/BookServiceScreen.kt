@@ -98,6 +98,7 @@ fun BookServiceScreen(
     language: AppLanguage,
     preselectedService: HvacService?,
     preselectedAmc: AmcPlan?,
+    preselectedProblem: String = "",
     defaultUserName: String?,
     defaultUserEmail: String?,
     isSubmitting: Boolean,
@@ -133,7 +134,7 @@ fun BookServiceScreen(
     var customerPhone by remember { mutableStateOf("") }
     var customerEmail by remember { mutableStateOf(defaultUserEmail.orEmpty()) }
     var serviceAddress by remember { mutableStateOf("") }
-    var problemDescription by remember { mutableStateOf("") }
+    var problemDescription by remember(preselectedProblem) { mutableStateOf(preselectedProblem) }
     var pickedPhotoUri by remember { mutableStateOf<Uri?>(null) }
     var validationError by remember { mutableStateOf<String?>(null) }
 
@@ -613,7 +614,7 @@ fun BookServiceScreen(
                             openWhatsAppInquiry(
                                 context,
                                 settings.whatsapp,
-                                "Hi AK Airconditioner, I booked ${booking.serviceTitle} (Booking ID: ${booking.bookingCode}) for ${booking.preferredDate} at ${booking.serviceAddress}."
+                                "Hi AK Airconditioning, I booked ${booking.serviceTitle} (Booking ID: ${booking.bookingCode}) for ${booking.preferredDate} at ${booking.serviceAddress}."
                             )
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = WhatsAppGreen, contentColor = PureWhite),

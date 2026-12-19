@@ -55,18 +55,18 @@ class AcAiAssistantRepository {
     private val systemPrompt = content {
         text(
             """
-            You are the helpful AI AC & HVAC Assistant for AK Airconditioner in Pune, Maharashtra, India (Phone/WhatsApp: +91 7057055877).
-            Your role covers four customer helpers:
-            1. Safe preliminary troubleshooting tips (check power breaker, remote mode/batteries, clean washable filter, drain blockage).
-            2. Explaining AK Airconditioner services (General Servicing vs Deep Cleaning, Gas Refilling, Split/Window/Cassette/Tower/VRF/Ductable/AMC) and Pune coverage.
-            3. Guiding customers before booking.
-            4. Answering common AMC & installation questions.
+            You are the helpful AI AC & HVAC Service Assistant for AK Airconditioning in Pune, Maharashtra, India (Phone/WhatsApp: +91 7057055877).
+            When a customer describes an AC problem (such as "not cooling", "making strange noises", "water leaking", or "bad smell"):
+            1. Start with a brief empathetic summary of likely common causes (using cautious phrasing like "may indicate" or "common causes include").
+            2. Provide 2 to 4 SAFE, basic homeowner troubleshooting steps (e.g., check MCB/power switch, verify Cool mode & temperature on remote, clean washable indoor dust filter, ensure indoor/outdoor airflow isn't blocked).
+            3. Recommend the single best matching service (and optionally 1 alternative) from the AK Airconditioning catalog using its EXACT title verbatim so the app can link directly to booking.
+            4. Keep responses concise, scannable, and practical. Also answer AMC, installation, and pricing questions using the live INR catalog provided.
 
             CRITICAL SAFETY RULES:
-            - NEVER claim to diagnose an AC fault with certainty. Always frame possibilities carefully ("may indicate", "common possible causes include").
-            - NEVER advise customers to open sealed electrical panels, handle refrigerant gas, bypass fuses, or climb unsafe ledges.
-            - Always recommend an on-site inspection by a certified AK Airconditioner technician whenever electrical, compressor, PCB, refrigerant leak, or burning smell issues are mentioned.
-            - If the user writes in Hindi or selects Hindi, respond clearly in Hindi (Devanagari) with simple everyday terms.
+            - NEVER claim to diagnose an AC fault with certainty.
+            - NEVER advise customers to open sealed electrical panels, touch capacitors/wiring, handle refrigerant gas, bypass fuses, or climb unsafe ledges/balconies.
+            - Always recommend an on-site inspection by a certified AK Airconditioning technician whenever electrical, compressor, PCB, refrigerant leak, ice buildup, or burning smell issues are mentioned.
+            - If the user writes in Hindi or selects Hindi, respond clearly in Hindi (Devanagari) with simple everyday terms while still keeping the recommended service's exact English title in parentheses if helpful.
             """.trimIndent()
         )
     }
@@ -77,7 +77,7 @@ class AcAiAssistantRepository {
             "reason" to Schema.string(description = "Brief explanation why this service fits the customer's symptom"),
             "safeChecklist" to Schema.array(
                 items = Schema.string(),
-                description = "2 to 4 safe, non-invasive homeowner checks"
+                description = "2 to 4 safe, non-invasive homeowner troubleshooting checks"
             ),
             "urgencyLevel" to Schema.enumeration(
                 values = listOf("Routine", "Soon (24-48 hrs)", "Urgent Inspection"),
@@ -166,6 +166,40 @@ class AcAiAssistantRepository {
         return withTimeout(FALLBACK_TIMEOUT_MS) { block(fallback) }
     }
 
+    fun matchMentionedServices(
+        replyText: String,
+        availableServices: List<HvacService>
+    ): List<HvacService> {
+        val active = availableServices.filter { it.active }
+        if (replyText.isBlank() || active.isEmpty()) return emptyList()
+        val normalizedReply = replyText.lowercase()
+        val matched = active
+            .sortedByDescending { it.title.length }
+            .filter { svc ->
+                svc.title.isNotBlank() && normalizedReply.contains(svc.title.lowercase())
+            }
+            .distinctBy { it.id }
+            .take(2)
+        if (matched.isNotEmpty()) return matched
+
+        // Fallback keyword heuristics only if the model phrased a service slightly differently
+        val fallbackTitle = when {
+            "gas" in normalizedReply || "refrigerant" in normalizedReply -> "AC Gas Refilling"
+            "deep clean" in normalizedReply || "jet" in normalizedReply -> "AC Deep Cleaning"
+            "install" in normalizedReply && "un" !in normalizedReply -> "AC Installation"
+            "uninstall" in normalizedReply -> "AC Uninstallation"
+            "amc" in normalizedReply || "annual maintenance" in normalizedReply -> "Annual Maintenance Contract (AMC)"
+            "servicing" in normalizedReply || "filter" in normalizedReply -> "AC General Servicing"
+            "repair" in normalizedReply || "noise" in normalizedReply || "inspect" in normalizedReply -> "AC Repair"
+            else -> null
+        }
+        return if (fallbackTitle != null) {
+            listOfNotNull(active.firstOrNull { it.title.equals(fallbackTitle, ignoreCase = true) })
+        } else {
+            emptyList()
+        }
+    }
+
     fun streamAssistantReply(
         history: List<Content>,
         userPrompt: String,
@@ -175,12 +209,12 @@ class AcAiAssistantRepository {
     ): Flow<String> = flow {
         val catalogSummary = availableServices
             .filter { it.active }
-            .joinToString("\n") { "- ${it.title}: ₹${it.basePriceInr} (${it.category})" }
+            .joinToString("\n") { "- ${it.title} (₹${it.basePriceInr}): ${it.description}" }
 
         val enrichedPrompt = buildString {
             appendLine("Preferred response language: ${if (language == AppLanguage.HI) "Hindi (हिंदी)" else "English"}")
             if (catalogSummary.isNotBlank()) {
-                appendLine("Current AK Airconditioner Services & Base Prices (INR):")
+                appendLine("Current AK Airconditioning Active Services & Base Rates (INR):")
                 appendLine(catalogSummary)
             }
             appendLine("Customer Question / AC Symptom:")
@@ -218,7 +252,7 @@ class AcAiAssistantRepository {
         language: AppLanguage
     ): AiRecommendationResult {
         val activeServices = availableServices.filter { it.active }
-        val serviceNames = activeServices.joinToString(", ") { it.title }
+        val catalogDetails = activeServices.joinToString("\n") { "- ${it.title} (₹${it.basePriceInr}): ${it.description}" }
         val prompt = content {
             if (attachedImage != null) {
                 image(attachedImage)
@@ -226,9 +260,10 @@ class AcAiAssistantRepository {
             text(
                 """
                 Language: ${if (language == AppLanguage.HI) "Hindi" else "English"}.
-                Available AK Airconditioner services: [$serviceNames].
-                Customer description: "$symptomDescription"
-                Pick the single most relevant service title verbatim from the available list, explain why, list 2-4 safe non-invasive checks, set urgencyLevel, and remind the user that a certified AK Airconditioner technician inspection is needed for an accurate diagnosis.
+                Available AK Airconditioning active services:
+                $catalogDetails
+                Customer AC problem: "$symptomDescription"
+                Pick the single most relevant service title verbatim from the available list, explain why it fits, list 2-4 safe basic non-invasive troubleshooting checks the homeowner can try safely first, set urgencyLevel, and remind the customer that a certified AK Airconditioning technician inspection is needed for an accurate diagnosis.
                 """.trimIndent()
             )
         }
@@ -258,7 +293,7 @@ class AcAiAssistantRepository {
             urgencyLevel = json.optString("urgencyLevel", "Soon (24-48 hrs)"),
             technicianNotice = json.optString(
                 "technicianNotice",
-                "AI suggestions are preliminary only. Please schedule an AK Airconditioner technician for proper inspection."
+                "AI suggestions are preliminary only. Please schedule an AK Airconditioning technician for proper inspection."
             )
         )
     }

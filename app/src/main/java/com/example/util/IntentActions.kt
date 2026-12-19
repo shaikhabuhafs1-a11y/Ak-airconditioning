@@ -62,13 +62,13 @@ fun composeBookingEmail(
     isStatusUpdate: Boolean = false
 ) {
     val subject = if (isStatusUpdate) {
-        "[AK Airconditioner] Booking ${booking.bookingCode} Status: ${booking.status}"
+        "[AK Airconditioning] Booking ${booking.bookingCode} Status: ${booking.status}"
     } else {
-        "[AK Airconditioner] Booking Confirmation - ${booking.bookingCode}"
+        "[AK Airconditioning] Booking Confirmation - ${booking.bookingCode}"
     }
 
     val body = buildString {
-        appendLine("AK AIRCONDITIONER - PUNE HVAC SERVICES")
+        appendLine("AK AIRCONDITIONING - PUNE HVAC SERVICES")
         appendLine("=====================================")
         appendLine("Booking ID: ${booking.bookingCode}")
         appendLine("Status: ${booking.status}")

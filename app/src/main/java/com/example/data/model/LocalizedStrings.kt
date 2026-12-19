@@ -30,7 +30,7 @@ object LocalizedStrings {
         if (lang == AppLanguage.HI) "वार्षिक रखरखाव पैकेज (AMC)" else "AMC Maintenance Plans"
 
     fun whyChooseUsTitle(lang: AppLanguage) =
-        if (lang == AppLanguage.HI) "AK एयरकंडीशनर क्यों चुनें?" else "Why Choose AK Airconditioner"
+        if (lang == AppLanguage.HI) "AK एयरकंडीशनिंग क्यों चुनें?" else "Why Choose AK Airconditioning"
 
     fun ourWorkTitle(lang: AppLanguage) =
         if (lang == AppLanguage.HI) "हमारा कार्य और गैलरी" else "Our Work & Field Gallery"

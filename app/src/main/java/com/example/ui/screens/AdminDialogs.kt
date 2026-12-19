@@ -159,7 +159,7 @@ fun AdminBookingEditorDialog(
                             openWhatsAppInquiry(
                                 context,
                                 booking.customerPhone,
-                                "Hello ${booking.customerName}, update from AK Airconditioner for Booking ${booking.bookingCode}: Status is now ${selectedStatus.value}. ${if (techName.isNotBlank()) "Technician: $techName ($techPhone). " else ""}Total: ${formatInr(totalOverrideText.toIntOrNull() ?: booking.totalPriceInr)}."
+                                "Hello ${booking.customerName}, update from AK Airconditioning for Booking ${booking.bookingCode}: Status is now ${selectedStatus.value}. ${if (techName.isNotBlank()) "Technician: $techName ($techPhone). " else ""}Total: ${formatInr(totalOverrideText.toIntOrNull() ?: booking.totalPriceInr)}."
                             )
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = WhatsAppGreen, contentColor = PureWhite),

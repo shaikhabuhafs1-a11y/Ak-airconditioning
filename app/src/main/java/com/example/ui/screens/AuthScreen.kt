@@ -112,7 +112,7 @@ fun AuthScreen(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Image(
                     painter = painterResource(id = R.drawable.ic_ak_aircon_logo),
-                    contentDescription = "AK Airconditioner Logo",
+                    contentDescription = "AK Airconditioning Logo",
                     modifier = Modifier
                         .size(52.dp)
                         .clip(RoundedCornerShape(14.dp)),
@@ -121,7 +121,7 @@ fun AuthScreen(
                 Spacer(modifier = Modifier.width(12.dp))
                 Column {
                     Text(
-                        text = "AK AIRCONDITIONER",
+                        text = "AK AIRCONDITIONING",
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                         color = PureWhite
@@ -235,6 +235,7 @@ fun AuthScreen(
                                 scope = scope,
                                 onAuthCancelled = {
                                     isLoading = false
+                                    errorMessage = "Google Sign-In was cancelled. Ensure a Google account is signed in under Android Settings > Accounts (or tap Sign in with Google again without dismissing the prompt)."
                                 }
                             )
                         },
@@ -289,7 +290,7 @@ fun AuthScreen(
                         openWhatsAppInquiry(
                             context,
                             settings.whatsapp,
-                            "Hello AK Airconditioner, I want to book an AC service in Pune."
+                            "Hello AK Airconditioning, I want to book an AC service in Pune."
                         )
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = WhatsAppGreen, contentColor = PureWhite),
@@ -328,7 +329,7 @@ fun AuthScreen(
         ) {
             Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) {
                 Text(
-                    text = "AK Airconditioner Service Catalog",
+                    text = "AK Airconditioning Service Catalog",
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold
                 )

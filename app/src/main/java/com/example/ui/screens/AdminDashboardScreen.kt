@@ -103,7 +103,7 @@ fun AdminDashboardScreen(
             ) {
                 Text("Restricted Admin Area", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                 Spacer(modifier = Modifier.height(8.dp))
-                Text("Only authorized AK Airconditioner administrators can access pricing, ticket dispatch, and analytics.")
+                Text("Only authorized AK Airconditioning administrators can access pricing, ticket dispatch, and analytics.")
             }
         }
         return

@@ -268,7 +268,7 @@ fun TrackBookingScreen(
                                         openWhatsAppInquiry(
                                             context,
                                             settings.whatsapp,
-                                            "Hello AK Airconditioner, please help me check status for Booking ID: $trackedCode"
+                                            "Hello AK Airconditioning, please help me check status for Booking ID: $trackedCode"
                                         )
                                     }
                                 ) {
@@ -407,7 +407,7 @@ private fun LiveTicketDetailsCard(
                         openWhatsAppInquiry(
                             context,
                             settings.whatsapp,
-                            "Hi AK Airconditioner, checking update for Booking ${booking.bookingCode} (${booking.serviceTitle}, Status: ${booking.status})."
+                            "Hi AK Airconditioning, checking update for Booking ${booking.bookingCode} (${booking.serviceTitle}, Status: ${booking.status})."
                         )
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = WhatsAppGreen, contentColor = PureWhite),

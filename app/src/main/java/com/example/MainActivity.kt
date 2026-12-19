@@ -215,6 +215,8 @@ private fun MainAuthenticatedShell(
 
     var preselectedService by remember { mutableStateOf<HvacService?>(null) }
     var preselectedAmc by remember { mutableStateOf<AmcPlan?>(null) }
+    var preselectedProblem by remember { mutableStateOf("") }
+    var pendingAiPrompt by remember { mutableStateOf<String?>(null) }
     var servicesInitialTab by remember { mutableIntStateOf(0) }
 
     val snackbarHostState = remember { SnackbarHostState() }
@@ -247,15 +249,17 @@ private fun MainAuthenticatedShell(
         }
     }
 
-    val openBookingForService: (HvacService?) -> Unit = { svc ->
+    val openBookingForService: (HvacService?, String) -> Unit = { svc, symptom ->
         preselectedService = svc
         preselectedAmc = null
+        preselectedProblem = symptom
         navController.navigate(ROUTE_BOOK)
     }
 
     val openBookingForAmc: (AmcPlan) -> Unit = { plan ->
         preselectedAmc = plan
         preselectedService = null
+        preselectedProblem = ""
         navController.navigate(ROUTE_BOOK)
     }
 
@@ -325,13 +329,18 @@ private fun MainAuthenticatedShell(
                             amcPlans = amcPlans,
                             settings = settings,
                             language = language,
-                            onBookServiceClick = openBookingForService,
+                            onBookServiceClick = { svc -> openBookingForService(svc, "") },
                             onBrowseServicesClick = {
                                 servicesInitialTab = 0
                                 navigateTab(ROUTE_SERVICES)
                             },
                             onTrackBookingClick = { navigateTab(ROUTE_TRACK) },
-                            onOpenAiClick = { navigateTab(ROUTE_AI) },
+                            onOpenAiClick = { symptom ->
+                                if (!symptom.isNullOrBlank()) {
+                                    pendingAiPrompt = symptom
+                                }
+                                navigateTab(ROUTE_AI)
+                            },
                             onRequestAmcClick = openBookingForAmc
                         )
                     }
@@ -342,7 +351,7 @@ private fun MainAuthenticatedShell(
                             settings = settings,
                             language = language,
                             initialTab = servicesInitialTab,
-                            onBookService = { openBookingForService(it) },
+                            onBookService = { svc -> openBookingForService(svc, "") },
                             onRequestAmc = openBookingForAmc
                         )
                     }
@@ -360,16 +369,19 @@ private fun MainAuthenticatedShell(
                     composable(ROUTE_AI) {
                         AiAssistantScreen(
                             services = services,
+                            settings = settings,
                             language = language,
                             chatMessages = chatMessages,
                             streamingReply = streamingReply,
                             isAiBusy = isAiBusy,
                             aiError = aiError,
                             recommendationState = recommendationState,
+                            initialPrompt = pendingAiPrompt,
+                            onConsumeInitialPrompt = { pendingAiPrompt = null },
                             onSendMessage = { text, bmp -> viewModel.sendAiMessage(text, bmp) },
                             onRequestRecommendation = { symptom, bmp -> viewModel.requestServiceRecommendation(symptom, bmp) },
                             onClearChat = { viewModel.clearChat() },
-                            onBookRecommendedService = { openBookingForService(it) }
+                            onBookRecommendedService = { svc, symptom -> openBookingForService(svc, symptom) }
                         )
                     }
                     composable(ROUTE_BOOK) {
@@ -379,6 +391,7 @@ private fun MainAuthenticatedShell(
                             language = language,
                             preselectedService = preselectedService,
                             preselectedAmc = preselectedAmc,
+                            preselectedProblem = preselectedProblem,
                             defaultUserName = viewModel.userDisplayName,
                             defaultUserEmail = viewModel.userEmail,
                             isSubmitting = isSubmittingBooking,
