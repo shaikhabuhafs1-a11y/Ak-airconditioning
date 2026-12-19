@@ -1,0 +1,21 @@
+{
+  "appName": "AK Airconditioning",
+  "packageName": "com.aistudio.akairconditioner.pnqvzx",
+  "versionName": "1.0",
+  "versionCode": 1,
+  "minAndroidVersion": "Android 7.0 (API 24)",
+  "releaseDate": "Pending signed release build",
+  "fileSizeBytes": 0,
+  "fileSizeDisplay": "Run publish-release.sh to build",
+  "apkUrl": "/downloads/ak-airconditioning-release.apk",
+  "apkAvailable": false,
+  "signed": true,
+  "sha256": "",
+  "releaseNotes": [
+    "15+ residential and commercial HVAC services with live INR pricing",
+    "Book certified Pune AC technicians with mandatory email confirmation",
+    "Real-time Track My Booking with 5-stage progress visualizer",
+    "AI AC Service Assistant with safe basic troubleshooting steps",
+    "Secure Google Sign-In & Admin Dashboard for live pricing and dispatch"
+  ]
+}

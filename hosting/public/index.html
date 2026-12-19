@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>AK Airconditioning — Cross-Platform HVAC App, Android APK & iPhone PWA</title>
+  <meta name="description" content="Download AK Airconditioning Android APK or install on iPhone Safari (PWA). Book certified AC technicians across Pune, view live INR prices, and track booking status in real time." />
+
+  <!-- PWA & Theme -->
+  <meta name="theme-color" content="#0B1F3A" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+
+  <!-- iPhone / iOS Safari Standalone PWA Support -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="AK Aircon" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
+  <link rel="apple-touch-startup-image" href="/icons/splash-iphone.png" />
+
+  <!-- Brand Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a href="#home" class="brand" data-nav="home">
+        <img src="/assets/logo.jpg" alt="AK Airconditioning logo" class="brand-logo" />
+        <span>
+          <span class="brand-name">AK Airconditioning</span>
+          <span class="brand-sub">Pune HVAC • Android & iPhone</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <button type="button" class="nav-link active" data-nav="home">Overview</button>
+        <button type="button" class="nav-link" data-nav="services">Services & AMC</button>
+        <button type="button" class="nav-link" data-nav="book">Book Service</button>
+        <button type="button" class="nav-link" data-nav="track">Track ID</button>
+        <button type="button" class="nav-link hidden" id="nav-admin-btn" data-nav="admin">Admin</button>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="btn btn-sm btn-outline-light" id="lang-toggle-btn" aria-label="Switch language">हिंदी</button>
+        <button type="button" class="btn btn-sm btn-sky-bright" id="header-signin-btn">Sign in</button>
+        <div class="user-pill hidden" id="header-user-pill">
+          <div class="user-avatar" id="header-user-avatar">U</div>
+          <span id="header-user-name" style="max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">User</span>
+          <button type="button" class="btn btn-sm btn-outline-light" id="header-signout-btn" style="min-height: 30px; padding: 0 8px; font-size: 0.72rem;">Sign Out</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Notice banner when Firebase Web App keys are still placeholders -->
+  <div class="config-banner hidden" id="config-warning-banner">
+    <div class="container">
+      <strong>Setup Notice:</strong> Preview catalog is active. To enable live Google Sign-In & real-time Firestore sync on this web app, paste your public Firebase Web App config into <span class="mono">hosting/public/firebase-web-config.js</span> (see <span class="mono">DEPLOYMENT.md</span>).
+    </div>
+  </div>
+
+  <!-- HOME / LANDING VIEW -->
+  <main id="view-home" class="view-panel active">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="badge-pill" data-i18n="heroBadge">Pune's Trusted HVAC • Web, Android APK & iPhone PWA</div>
+          <h1 data-i18n="heroTitle">Precision Cooling.<br/>On Android, iPhone & Web.</h1>
+          <p class="lead" data-i18n="heroSubtitle">
+            Access AK Airconditioning instantly without app store delays. Download the direct Android APK or add our Progressive Web App to your iPhone Home Screen to book certified technicians and track tickets live.
+          </p>
+
+          <div class="hero-cta-row">
+            <button type="button" class="btn btn-primary" id="hero-download-apk-btn">
+              <span>⬇</span> <span data-i18n="downloadAndroid">Download for Android</span>
+            </button>
+            <button type="button" class="btn btn-sky-bright" id="hero-install-ios-btn">
+              <span></span> <span data-i18n="installIphone">Install on iPhone</span>
+            </button>
+            <button type="button" class="btn btn-outline-light" id="hero-signin-btn">
+              <span>G</span> <span data-i18n="googleSignIn">Sign in with Google</span>
+            </button>
+          </div>
+
+          <div class="release-strip" aria-label="Android APK release details">
+            <div class="release-item">
+              <span class="label">App Version</span>
+              <strong class="mono" id="meta-version">v1.0 (Build 1)</strong>
+            </div>
+            <div class="release-item">
+              <span class="label">APK Size</span>
+              <strong class="mono" id="meta-size">Checking…</strong>
+            </div>
+            <div class="release-item">
+              <span class="label">Release Date</span>
+              <strong id="meta-date">Checking…</strong>
+            </div>
+            <div class="release-item">
+              <span class="label">Compatibility</span>
+              <strong id="meta-compat">Android 7.0+ / iOS Safari</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <img src="/assets/hero.jpg" alt="AK Airconditioning Pune split AC installation" />
+          <div class="hero-visual-overlay">
+            <div>
+              <div style="font-size: 0.72rem; color: var(--sky-bright); font-weight: 700; text-transform: uppercase;">Direct Distribution</div>
+              <div style="font-size: 1.05rem; font-weight: 700;">Signed Android APK + iPhone PWA</div>
+            </div>
+            <button type="button" class="btn btn-sm btn-primary" data-nav="book">Book Now →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Platform Highlights -->
+    <section class="section">
+      <div class="container">
+        <div class="grid-4">
+          <div class="card">
+            <div class="icon-box">⚡</div>
+            <h4>15+ HVAC Services</h4>
+            <p style="font-size: 0.86rem; color: var(--text-muted); margin: 6px 0 0;">Split, Window, Cassette, Tower, VRF/VRV, Ductable, Gas Refilling & AMC plans.</p>
+          </div>
+          <div class="card">
+            <div class="icon-box">📍</div>
+            <h4>Live Ticket Tracking</h4>
+            <p style="font-size: 0.86rem; color: var(--text-muted); margin: 6px 0 0;">5-stage real-time status tracker powered by Firebase Firestore.</p>
+          </div>
+          <div class="card">
+            <div class="icon-box">🔐</div>
+            <h4>Google Sign-In</h4>
+            <p style="font-size: 0.86rem; color: var(--text-muted); margin: 6px 0 0;">Secure Firebase Auth sessions across web, iPhone PWA, and Android APK.</p>
+          </div>
+          <div class="card">
+            <div class="icon-box">📲</div>
+            <h4>No App Store Wait</h4>
+            <p style="font-size: 0.86rem; color: var(--text-muted); margin: 6px 0 0;">Direct APK download for Android and Add to Home Screen on iPhone Safari.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- App Screenshots / Gallery -->
+    <section class="section" style="padding-top: 8px;">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2>Application & Field Showcase</h2>
+            <p>Consistent Dark Navy, Crisp White, and Sky Blue experience across phones, tablets, and desktops.</p>
+          </div>
+          <button type="button" class="btn btn-outline" data-nav="services">Explore All 15 Services →</button>
+        </div>
+
+        <div class="grid-3">
+          <div class="screenshot-card">
+            <img src="/assets/hero.jpg" alt="Residential Split AC service preview" />
+            <div class="screenshot-body">
+              <h4>Residential Split & Window AC</h4>
+              <p style="font-size: 0.86rem; color: var(--text-muted); margin: 4px 0 0;">Foam-jet deep cleaning, installation, shifting, and cooling diagnostics across Pune.</p>
+            </div>
+          </div>
+          <div class="screenshot-card">
+            <img src="/assets/technician.jpg" alt="Certified HVAC technician diagnostics" />
+            <div class="screenshot-body">
+              <h4>Certified Technician Dispatch</h4>
+              <p style="font-size: 0.86rem; color: var(--text-muted); margin: 4px 0 0;">Live status updates from Pending to Completed with assigned engineer contact details.</p>
+            </div>
+          </div>
+          <div class="screenshot-card">
+            <img src="/assets/commercial.jpg" alt="Commercial VRF and ductable HVAC" />
+            <div class="screenshot-body">
+              <h4>Commercial HVAC, VRF & AMC</h4>
+              <p style="font-size: 0.86rem; color: var(--text-muted); margin: 4px 0 0;">Office, showroom, and industrial maintenance contracts with transparent GST billing.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Release Info & Security Card -->
+    <section class="section" style="padding-top: 8px;">
+      <div class="container grid-2">
+        <div class="card card-navy">
+          <div class="badge-pill">Android Release Distribution</div>
+          <h3 style="font-size: 1.5rem; margin-bottom: 8px;">Download AK Airconditioning APK</h3>
+          <p style="color: rgba(224,242,254,0.88); font-size: 0.92rem; margin: 0 0 16px;">
+            Install directly on Android 7.0+ devices with our signed release package and post-download setup guide.
+          </p>
+          <ul id="release-notes-list" style="margin: 0 0 18px; padding-left: 18px; color: var(--sky-soft); font-size: 0.88rem; display: grid; gap: 6px;"></ul>
+          <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+            <button type="button" class="btn btn-sky-bright" id="card-download-apk-btn">⬇ Download APK</button>
+            <button type="button" class="btn btn-outline-light" id="open-install-guide-btn">Installation Guide</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="tag" style="margin-bottom: 12px;">iPhone & iPad Support</div>
+          <h3 style="font-size: 1.5rem; color: var(--navy-primary); margin-bottom: 8px;">Install as a Standalone App on iPhone</h3>
+          <p style="color: var(--text-muted); font-size: 0.92rem; margin: 0 0 14px;">
+            AK Airconditioning runs smoothly as an iOS Progressive Web App with our custom icon, launch splash screen, offline shell, and full-screen standalone display.
+          </p>
+          <ul style="margin: 0 0 18px; padding-left: 18px; color: var(--text-dark); font-size: 0.88rem; display: grid; gap: 6px;">
+            <li>Open in <strong>Safari</strong> on iPhone or iPad</li>
+            <li>Tap the <strong>Share</strong> icon in the toolbar</li>
+            <li>Choose <strong>Add to Home Screen</strong> → <strong>Add</strong></li>
+          </ul>
+          <button type="button" class="btn btn-navy" id="card-install-ios-btn"> Open iPhone Install Guide</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact & Service Locations -->
+    <section class="section" style="padding-top: 8px;">
+      <div class="container">
+        <div class="card">
+          <div class="grid-2" style="align-items: center;">
+            <div>
+              <h3 style="color: var(--navy-primary); font-size: 1.45rem; margin-bottom: 8px;">Serving All Major Areas of Pune</h3>
+              <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0 0 14px;">
+                Kothrud • Baner • Wakad • Hinjewadi • Viman Nagar • Kharadi • Hadapsar • Koregaon Park • Aundh • Pimpri-Chinchwad • Camp • Kondhwa
+              </p>
+              <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                <a class="btn btn-whatsapp btn-sm" id="contact-wa-link" href="https://wa.me/917057055877" target="_blank" rel="noopener">WhatsApp +91 7057055877</a>
+                <a class="btn btn-outline btn-sm" href="tel:+917057055877">Call Now</a>
+                <a class="btn btn-outline btn-sm" href="mailto:shaikhabuhafs1@gmail.com">Email Support</a>
+              </div>
+            </div>
+            <div style="font-size: 0.9rem; color: var(--text-muted); display: grid; gap: 6px;">
+              <div><strong style="color: var(--navy-primary);">Company:</strong> AK Airconditioning</div>
+              <div><strong style="color: var(--navy-primary);">Location:</strong> Pune, Maharashtra, India</div>
+              <div><strong style="color: var(--navy-primary);">Phone / WhatsApp:</strong> +91 7057055877</div>
+              <div><strong style="color: var(--navy-primary);">Email:</strong> shaikhabuhafs1@gmail.com</div>
+              <div><strong style="color: var(--navy-primary);">Hours:</strong> Mon – Sun: 8:00 AM – 9:00 PM</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- SERVICES & AMC VIEW -->
+  <section id="view-services" class="view-panel section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2 data-i18n="ourServicesTitle">HVAC Services & AMC Plans</h2>
+          <p>Live INR rates synced from Firestore when signed in. Select any service to book a certified technician.</p>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" data-nav="book">Book a Technician</button>
+      </div>
+
+      <div class="chip-row" id="category-chips"></div>
+      <div class="grid-3" id="services-grid"></div>
+
+      <div class="section-header" style="margin-top: 40px;">
+        <div>
+          <h2 data-i18n="amcTitle">Annual Maintenance Contracts (AMC)</h2>
+          <p>Hassle-free year-round cooling protection for homes, offices, and showrooms in Pune.</p>
+        </div>
+      </div>
+      <div class="grid-3" id="amc-grid"></div>
+    </div>
+  </section>
+
+  <!-- BOOK SERVICE VIEW -->
+  <section id="view-book" class="view-panel section">
+    <div class="container" style="max-width: 860px;">
+      <div class="section-header">
+        <div>
+          <h2>Book an AC Technician</h2>
+          <p>Select your service, preferred date & time slot, and mandatory email for confirmation.</p>
+        </div>
+      </div>
+
+      <div id="book-auth-prompt" class="alert alert-info hidden">
+        Sign in with Google to save your booking directly to our live Firestore dispatch board and track it across Android & iPhone.
+        <button type="button" class="btn btn-sm btn-navy" id="book-signin-btn" style="margin-left: 10px;">Sign in with Google</button>
+      </div>
+
+      <form id="booking-form" class="card">
+        <div class="form-grid cols-2">
+          <div class="field">
+            <label for="book-service">Select Service *</label>
+            <select id="book-service" required></select>
+          </div>
+          <div class="field">
+            <label for="book-ac-type">AC Type *</label>
+            <select id="book-ac-type" required>
+              <option value="Split AC">Split AC</option>
+              <option value="Window AC">Window AC</option>
+              <option value="Cassette AC">Cassette AC</option>
+              <option value="Tower AC">Tower AC</option>
+              <option value="VRF / VRV">VRF / VRV</option>
+              <option value="Ductable AC">Ductable AC</option>
+              <option value="Commercial HVAC">Commercial HVAC</option>
+              <option value="AMC Plan">AMC Plan</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="book-qty">Quantity (Units) *</label>
+            <input id="book-qty" type="number" min="1" max="50" value="1" required />
+          </div>
+          <div class="field">
+            <label for="book-date">Preferred Date *</label>
+            <input id="book-date" type="date" required />
+          </div>
+          <div class="field">
+            <label for="book-slot">Preferred Time Slot *</label>
+            <select id="book-slot" required>
+              <option value="09:00 AM - 11:00 AM">09:00 AM - 11:00 AM</option>
+              <option value="11:00 AM - 01:00 PM">11:00 AM - 01:00 PM</option>
+              <option value="02:00 PM - 04:00 PM">02:00 PM - 04:00 PM</option>
+              <option value="04:00 PM - 07:00 PM">04:00 PM - 07:00 PM</option>
+              <option value="Emergency Express (Same Day)">Emergency Express (Same Day)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="book-name">Full Name *</label>
+            <input id="book-name" type="text" minlength="2" maxlength="80" placeholder="Enter your full name" required />
+          </div>
+          <div class="field">
+            <label for="book-phone">Phone / WhatsApp (+91) *</label>
+            <input id="book-phone" type="tel" minlength="10" maxlength="20" placeholder="+91 98XXXXXXXX" required />
+          </div>
+          <div class="field">
+            <label for="book-email">Email Address (Mandatory) *</label>
+            <input id="book-email" type="email" maxlength="120" placeholder="you@example.com" required />
+          </div>
+        </div>
+
+        <div class="field" style="margin-top: 14px;">
+          <label for="book-address">Full Pune Service Address & Landmark *</label>
+          <textarea id="book-address" rows="2" minlength="5" maxlength="300" placeholder="Flat/Building, Street, Area, Pune" required></textarea>
+        </div>
+        <div class="field" style="margin-top: 14px;">
+          <label for="book-problem">Describe AC Problem (Optional)</label>
+          <textarea id="book-problem" rows="2" maxlength="1000" placeholder="e.g., Not cooling, water leak, unusual sound, error code"></textarea>
+        </div>
+
+        <div class="summary-box" style="margin-top: 18px;">
+          <h4 style="color: var(--navy-primary); margin-bottom: 10px;">Live Estimated Charges (INR)</h4>
+          <div class="summary-line"><span>Base Subtotal</span><strong class="mono" id="est-base">₹0</strong></div>
+          <div class="summary-line"><span>Visiting Charge</span><strong class="mono" id="est-visit">₹0</strong></div>
+          <div class="summary-line"><span>Promo Discount</span><strong class="mono" id="est-discount" style="color: var(--emerald);">- ₹0</strong></div>
+          <div class="summary-line"><span>GST (18%)</span><strong class="mono" id="est-gst">₹0</strong></div>
+          <div class="summary-line summary-total"><span>Total Estimate</span><strong class="mono" id="est-total">₹0</strong></div>
+        </div>
+
+        <div id="booking-feedback"></div>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px;">
+          <button type="submit" class="btn btn-navy" id="booking-submit-btn">Confirm Service Booking</button>
+          <button type="button" class="btn btn-whatsapp" id="booking-wa-btn">Send via WhatsApp</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- TRACK BOOKING VIEW -->
+  <section id="view-track" class="view-panel section">
+    <div class="container" style="max-width: 820px;">
+      <div class="section-header">
+        <div>
+          <h2>Track My Booking</h2>
+          <p>Enter your unique Booking ID (e.g., AK-482910) to view real-time technician status from Firestore.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <form id="track-form" style="display: flex; flex-wrap: wrap; gap: 10px;">
+          <input id="track-code-input" type="text" placeholder="Enter Booking ID (AK-XXXXXX)" style="flex: 1; min-width: 200px; min-height: 48px; padding: 0 14px; border-radius: 12px; border: 1.5px solid var(--border); font-family: 'JetBrains Mono', monospace; font-weight: 700; text-transform: uppercase;" required />
+          <button type="submit" class="btn btn-navy">Track Live Status</button>
+        </form>
+        <div id="track-result" style="margin-top: 18px;"></div>
+      </div>
+
+      <div class="card" style="margin-top: 18px;">
+        <h3 style="font-size: 1.15rem; margin-bottom: 10px;">My Recent Bookings</h3>
+        <div id="my-bookings-list" style="color: var(--text-muted); font-size: 0.9rem;">Sign in with Google to see your saved bookings.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ADMIN VIEW -->
+  <section id="view-admin" class="view-panel section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2>Admin Dashboard</h2>
+          <p>Secured by Firebase Authentication & Firestore Security Rules (verified admin only).</p>
+        </div>
+      </div>
+      <div id="admin-content" class="card">
+        <p style="color: var(--text-muted);">Restricted area. Sign in with an authorized administrator Google account.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <h4>AK Airconditioning</h4>
+        <p style="font-size: 0.88rem; margin: 0 0 10px;">
+          Premium residential & commercial HVAC services across Pune, Maharashtra. Available as a native Android APK and iPhone Safari Progressive Web App.
+        </p>
+        <p class="mono" style="font-size: 0.78rem; color: var(--sky-bright); margin: 0;">Package: com.aistudio.akairconditioner.pnqvzx</p>
+      </div>
+      <div>
+        <h4>Quick Links</h4>
+        <div style="display: grid; gap: 6px; font-size: 0.9rem;">
+          <a href="#home" data-nav="home">Landing & Downloads</a>
+          <a href="#services" data-nav="services">15+ Services & AMC</a>
+          <a href="#book" data-nav="book">Book a Technician</a>
+          <a href="#track" data-nav="track">Track My Booking</a>
+        </div>
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <div style="display: grid; gap: 6px; font-size: 0.9rem;">
+          <a href="tel:+917057055877">+91 7057055877</a>
+          <a href="https://wa.me/917057055877" target="_blank" rel="noopener">WhatsApp Support</a>
+          <a href="mailto:shaikhabuhafs1@gmail.com">shaikhabuhafs1@gmail.com</a>
+          <span>Pune, Maharashtra, India</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Mobile Bottom Navigation (iPhone PWA) -->
+  <nav class="bottom-nav" aria-label="Mobile navigation">
+    <button type="button" class="active" data-nav="home"><span class="nav-ico">🏠</span><span>Home</span></button>
+    <button type="button" data-nav="services"><span class="nav-ico">🛠️</span><span>Services</span></button>
+    <button type="button" data-nav="book"><span class="nav-ico">📅</span><span>Book</span></button>
+    <button type="button" data-nav="track"><span class="nav-ico">📍</span><span>Track</span></button>
+    <button type="button" id="bottom-install-btn"><span class="nav-ico">📲</span><span>Install</span></button>
+  </nav>
+
+  <!-- Floating Call & WhatsApp Buttons -->
+  <div class="fab-stack">
+    <a class="fab fab-call" href="tel:+917057055877" aria-label="Call AK Airconditioning">📞</a>
+    <a class="fab fab-wa" href="https://wa.me/917057055877?text=Hello%20AK%20Airconditioning%2C%20I%20would%20like%20to%20book%20an%20AC%20service%20in%20Pune." target="_blank" rel="noopener" aria-label="Chat on WhatsApp">💬</a>
+  </div>
+
+  <!-- Android APK Download & Installation Guide Modal -->
+  <div class="modal-backdrop" id="apk-modal" role="dialog" aria-modal="true" aria-labelledby="apk-modal-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="apk-modal-title">Android APK Download & Install Guide</h3>
+        <button type="button" class="icon-close" data-close-modal="apk-modal" aria-label="Close">×</button>
+      </div>
+      <div id="apk-modal-status"></div>
+      <ol class="step-list">
+        <li><span class="step-num">1</span><div><strong>Download the APK</strong><br/>Tap the button below. Chrome or your mobile browser will save <span class="mono">AK-Airconditioning-release.apk</span> to your Downloads folder.</div></li>
+        <li><span class="step-num">2</span><div><strong>Allow Unknown Apps</strong><br/>Open the downloaded file. If prompted, tap <em>Settings</em> → enable <em>Allow from this source</em> for your browser.</div></li>
+        <li><span class="step-num">3</span><div><strong>Install & Open</strong><br/>Tap <em>Install</em>, wait a few seconds, then launch <strong>AK Airconditioning</strong> from your home screen.</div></li>
+        <li><span class="step-num">4</span><div><strong>Sign in with Google</strong><br/>Use your Google account for synced bookings, live INR pricing, and real-time ticket tracking.</div></li>
+      </ol>
+      <div id="apk-sha-row" class="hidden" style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 12px; word-break: break-all;"></div>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+        <a id="apk-modal-download-link" class="btn btn-primary" href="/downloads/ak-airconditioning-release.apk" download="AK-Airconditioning-release.apk">⬇ Download Signed APK</a>
+        <button type="button" class="btn btn-outline" data-close-modal="apk-modal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- iPhone Safari PWA Install Modal -->
+  <div class="modal-backdrop" id="ios-modal" role="dialog" aria-modal="true" aria-labelledby="ios-modal-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="ios-modal-title">Install on iPhone (Safari PWA)</h3>
+        <button type="button" class="icon-close" data-close-modal="ios-modal" aria-label="Close">×</button>
+      </div>
+      <div id="ios-context-note" class="alert alert-info">
+        Install AK Airconditioning directly on your iPhone Home Screen — full screen, fast, and no App Store required.
+      </div>
+      <ol class="step-list">
+        <li><span class="step-num">1</span><div><strong>Open in Safari</strong><br/>Make sure you are viewing this website in Apple <strong>Safari</strong> on your iPhone or iPad.</div></li>
+        <li><span class="step-num">2</span><div><strong>Tap the Share Button</strong><br/>Tap the square icon with an upward arrow (<strong>↑</strong>) at the bottom of Safari.</div></li>
+        <li><span class="step-num">3</span><div><strong>Add to Home Screen</strong><br/>Scroll down and tap <strong>Add to Home Screen</strong>.</div></li>
+        <li><span class="step-num">4</span><div><strong>Confirm & Launch</strong><br/>Tap <strong>Add</strong> in the top-right corner. The <strong>AK Aircon</strong> app icon now appears on your Home Screen and launches in full-screen standalone mode!</div></li>
+      </ol>
+      <div style="display: flex; gap: 10px;">
+        <button type="button" class="btn btn-navy" data-close-modal="ios-modal">Got It</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Public Config & Catalog Defaults -->
+  <script src="/firebase-web-config.js"></script>
+  <script src="/catalog-defaults.js"></script>
+  <!-- App Logic (ES Module with Firebase Web SDK v10) -->
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
